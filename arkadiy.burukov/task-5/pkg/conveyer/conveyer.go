@@ -48,20 +48,21 @@ func (c *Conveyer) Run(ctx context.Context) error {
 	defer cancel()
 
 	var (
-		wg       sync.WaitGroup
+		group    sync.WaitGroup
 		errOnce  sync.Once
 		firstErr error
 	)
 
 	for _, task := range tasks {
-		wg.Add(1)
+		group.Add(1)
 
-		go func(fn func(context.Context) error) {
-			defer wg.Done()
+		go func(processor func(context.Context) error) {
+			defer group.Done()
 
-			if err := fn(runCtx); err != nil {
+			if err := processor(runCtx); err != nil {
 				errOnce.Do(func() {
 					firstErr = err
+
 					cancel()
 				})
 			}
@@ -71,7 +72,7 @@ func (c *Conveyer) Run(ctx context.Context) error {
 	<-runCtx.Done()
 
 	close(c.stopCh)
-	wg.Wait()
+	group.Wait()
 	c.closeChannels()
 
 	return firstErr
@@ -85,7 +86,7 @@ func (c *Conveyer) Send(input string, data string) error {
 		return errConveyerStopped
 	}
 
-	ch, exists := c.channels[input]
+	stream, exists := c.channels[input]
 	if !exists {
 		return fmt.Errorf("%w: %s", errChanNotFound, input)
 	}
@@ -93,21 +94,21 @@ func (c *Conveyer) Send(input string, data string) error {
 	select {
 	case <-c.stopCh:
 		return errConveyerStopped
-	case ch <- data:
+	case stream <- data:
 		return nil
 	}
 }
 
 func (c *Conveyer) Recv(output string) (string, error) {
 	c.mu.RLock()
-	ch, exists := c.channels[output]
+	stream, exists := c.channels[output]
 	c.mu.RUnlock()
 
 	if !exists {
 		return "", fmt.Errorf("%w: %s", errChanNotFound, output)
 	}
 
-	val, ok := <-ch
+	val, ok := <-stream
 	if !ok {
 		return undefinedValue, nil
 	}
@@ -125,7 +126,7 @@ func (c *Conveyer) closeChannels() {
 
 	c.closed = true
 
-	for _, ch := range c.channels {
-		close(ch)
+	for _, stream := range c.channels {
+		close(stream)
 	}
 }

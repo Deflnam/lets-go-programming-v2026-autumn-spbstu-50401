@@ -48,7 +48,7 @@ func main() {
 		}
 	}
 
-	for i := 0; i < expectedOutputs; i++ {
+	for range expectedOutputs {
 		msg, err := conv.Recv("output")
 		if err != nil {
 			logger.Error("failed to receive message", slog.Any("error", err))
