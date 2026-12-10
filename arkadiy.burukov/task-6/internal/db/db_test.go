@@ -23,6 +23,8 @@ type dbTestCase struct {
 }
 
 func TestDBService_GetNames(t *testing.T) {
+	t.Parallel()
+
 	query := "SELECT name FROM users"
 
 	testCases := []dbTestCase{
@@ -83,8 +85,11 @@ func TestDBService_GetNames(t *testing.T) {
 
 	for _, testCase := range testCases {
 		t.Run(testCase.name, func(t *testing.T) {
+			t.Parallel()
+
 			mockDB, sqlMock, err := sqlmock.New()
 			require.NoError(t, err)
+
 			defer func() { _ = mockDB.Close() }()
 
 			testCase.setupMock(sqlMock)
@@ -114,6 +119,8 @@ func TestDBService_GetNames(t *testing.T) {
 }
 
 func TestDBService_GetUniqueNames(t *testing.T) {
+	t.Parallel()
+
 	query := "SELECT DISTINCT name FROM users"
 
 	testCases := []dbTestCase{
@@ -174,8 +181,11 @@ func TestDBService_GetUniqueNames(t *testing.T) {
 
 	for _, testCase := range testCases {
 		t.Run(testCase.name, func(t *testing.T) {
+			t.Parallel()
+
 			mockDB, sqlMock, err := sqlmock.New()
 			require.NoError(t, err)
+
 			defer func() { _ = mockDB.Close() }()
 
 			testCase.setupMock(sqlMock)

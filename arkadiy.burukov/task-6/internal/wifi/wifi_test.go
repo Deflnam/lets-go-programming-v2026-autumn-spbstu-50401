@@ -27,6 +27,8 @@ type wifiTestCase struct {
 }
 
 func TestWiFiService_GetAddresses(t *testing.T) {
+	t.Parallel()
+
 	testCases := []wifiTestCase{
 		{
 			name: "success multiple interfaces",
@@ -62,6 +64,8 @@ func TestWiFiService_GetAddresses(t *testing.T) {
 
 	for _, testCase := range testCases {
 		t.Run(testCase.name, func(t *testing.T) {
+			t.Parallel()
+
 			mockHandle := NewWiFiHandle(t)
 			mockHandle.On("Interfaces").Return(
 				buildInterfaces(t, testCase.specs),
@@ -86,6 +90,8 @@ func TestWiFiService_GetAddresses(t *testing.T) {
 }
 
 func TestWiFiService_GetNames(t *testing.T) {
+	t.Parallel()
+
 	testCases := []wifiTestCase{
 		{
 			name: "success multiple interfaces",
@@ -118,6 +124,8 @@ func TestWiFiService_GetNames(t *testing.T) {
 
 	for _, testCase := range testCases {
 		t.Run(testCase.name, func(t *testing.T) {
+			t.Parallel()
+
 			mockHandle := NewWiFiHandle(t)
 			mockHandle.On("Interfaces").Return(
 				buildInterfaces(t, testCase.specs),
